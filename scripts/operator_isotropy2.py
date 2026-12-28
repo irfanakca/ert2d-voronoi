@@ -26,7 +26,6 @@ from ert2d.io.dat_reader import read_dat
 from synthetic_truth import DEFAULT_GEOMETRY
 
 OUT = Path(__file__).resolve().parents[1] / "results" / "operator_isotropy.json"
-OUT.parent.mkdir(parents=True, exist_ok=True)
 
 
 def operators(g, n=432):

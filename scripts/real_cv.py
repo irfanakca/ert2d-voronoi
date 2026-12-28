@@ -80,7 +80,7 @@ def fold_task(args):
     from fair import operator_for
     res = invert(s_tr, pm, max_iter=40, tol=0.0, target_rms=target, C=operator_for(pm, spec['kind']))
     t = time.perf_counter() - t0
-    pred = res.space.forward(res.sigma_elem, s_te.quad).rhoa
+    pred = res.predict(s_te.quad)
     held = float(np.sqrt(np.mean((np.log(s_te.rhoa) - np.log(pred)) ** 2)) * 100)
     return dict(label=spec["label"], fold=fold, n=int(pm.n_param), train_rms=float(res.misfit),
                 held_rms=held, iters=len(res.history), t=t, n_elem=int(pm.t2.shape[1]))

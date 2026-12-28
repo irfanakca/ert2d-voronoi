@@ -115,14 +115,13 @@ def build_true_mesh(survey, wing=5.0, depth_factor=4.0, grad=1.12):
 
 
 def synth_data(survey, seeds, noise):
-    from ert2d.fem.forward import FemSpace
+    from ert2d.fem import model_response
     from synthetic_truth import add_noise
     P, T, rho, elec = build_true_mesh(survey)
     d = np.linalg.norm(P.T[:, None, :] - elec[None], axis=2)
     en = d.argmin(axis=0)
     assert np.all(d[en, np.arange(len(elec))] < 1e-6), "electrodes must be mesh nodes"
-    space = FemSpace.build(P, T, en, 1.0 / survey.z_max)
-    rhoa = space.forward(1.0 / rho, survey.quad).rhoa
+    rhoa = model_response(P, T, en, rho, survey)
     out = []
     for s in seeds:
         sv = dataclasses.replace(survey, rhoa=add_noise(rhoa, noise, np.random.default_rng(s)))

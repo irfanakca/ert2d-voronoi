@@ -24,7 +24,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parent))
 
 import numpy as np
 
-ROOT = Path(__file__).resolve().parents[3]
+ROOT = Path(__file__).resolve().parents[1]
 KINDS = ("voronoi", "triangle", "rect2", "rect4")
 
 
@@ -56,7 +56,7 @@ def job(args):
     t0 = time.perf_counter()
     res = invert(s_tr, pm, max_iter=40, tol=0.0, target_rms=target)
     t = time.perf_counter() - t0
-    pred = res.space.forward(res.sigma_elem, s_te.quad).rhoa
+    pred = res.predict(s_te.quad)
     held = float(np.sqrt(np.mean((np.log(s_te.rhoa) - np.log(pred)) ** 2)) * 100)
     return dict(kind=kind, fold=fold, n=core_n(pm, s_tr), train_rms=float(res.misfit), held_rms=held, t=t)
 
@@ -69,7 +69,7 @@ def main():
     ap.add_argument("--workers", type=int, default=8)
     a = ap.parse_args()
     a.out.mkdir(parents=True, exist_ok=True)
-    dat = str(ROOT / "voronoi_parameterization" / "patara" / f"A6_{a.line:02d}.dat")
+    dat = str(ROOT / "data" / "patara" / f"A6_{a.line:02d}.dat")
     jobs = [(dat, k, f, 5, a.target) for k in KINDS for f in range(-1, 5)]
     with ProcessPoolExecutor(a.workers) as ex:
         rows = list(ex.map(job, jobs))

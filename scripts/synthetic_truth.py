@@ -45,7 +45,8 @@ import numpy as np
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 
-from ert2d.fem.forward import FemSpace            # noqa: E402
+from ert2d.fem import model_response              # noqa: E402
+from ert2d.fem.space25d import default_forward    # noqa: E402
 from ert2d.io.dat_reader import Survey, read_dat  # noqa: E402
 from ert2d.mesh.domain import build_domain        # noqa: E402
 from ert2d.mesh.triangulate import triangulate    # noqa: E402
@@ -133,20 +134,60 @@ def _match_electrodes(p2: np.ndarray, electrodes: np.ndarray) -> np.ndarray:
     return d.argmin(axis=0)
 
 
-def forward_true_rhoa(survey: Survey, rho_of_xz: RhoFunc, *, refine: float = 2.5
-                      ) -> tuple[np.ndarray, FemSpace]:
-    """Forward-model apparent resistivity for ``rho_of_xz`` sampled at fine-mesh
-    element centroids, through the same :class:`FemSpace` the inversion uses."""
-    mesh, dom = build_fine_mesh(survey, refine=refine)
-    elec_nodes = _match_electrodes(mesh.points, dom.electrodes)
-    ky = 1.0 / survey.z_max
-    space = FemSpace.build(mesh.points, mesh.tris, elec_nodes, ky)
+def build_grid_mesh(survey: Survey, *, refine: float = 10.0):
+    """Regular triangles of size ``spacing / refine`` down to ``z_max``, growing below.
+    Its lines pass through the electrodes, and through block edges that lie on
+    multiples of the size, so such models carry no staircase error.
+    Returns ``(points, tris, elec_nodes)``; flat surface only."""
+    h = survey.spacing / refine
+    xe = np.unique(np.asarray(survey.electrode_x, float))
+    knots = np.concatenate([[xe[0] - 5 * survey.spacing], xe, [xe[-1] + 5 * survey.spacing]])
+    xs = [np.linspace(a, b, max(1, int(round((b - a) / h))) + 1)[:-1] for a, b in zip(knots[:-1], knots[1:])]
+    xs = np.append(np.concatenate(xs), knots[-1])
+    zs = [k * h for k in range(int(np.ceil(survey.z_max / h)) + 1)]
+    d = h
+    while zs[-1] < 5 * survey.z_max:
+        d *= 1.3
+        zs.append(zs[-1] + d)
+    zs = -np.array(zs)
+    nx, nz = len(xs), len(zs)
+    P = np.array(np.meshgrid(xs, zs)).reshape(2, -1)
+    i = (np.arange(nz - 1)[:, None] * nx + np.arange(nx - 1)).ravel()
+    T = np.hstack([[i, i + nx, i + 1], [i + 1, i + nx, i + nx + 1]])
+    return P, T, np.abs(xs[:, None] - np.asarray(survey.electrode_x, float)).argmin(axis=0)
 
-    cent = mesh.points[:, mesh.tris].mean(axis=1)      # (2, M)
-    rho = rho_of_xz(cent[0], cent[1])
-    sigma = 1.0 / np.asarray(rho, float)
-    rhoa = space.forward(sigma, survey.quad).rhoa
-    return rhoa, space
+
+def element_rho(points: np.ndarray, tris: np.ndarray, rho_of_xz: RhoFunc, n: int = 6) -> np.ndarray:
+    """Geometric-mean resistivity of each element (``n**2`` interior samples), so an
+    edge that crosses an element is averaged instead of moved to the element edge."""
+    P = points[:, tris]                                # (2, 3, M)
+    logs = []
+    for i in range(n):
+        for j in range(n - i):                         # centroids of the n**2 equal sub-triangles
+            subs = [(i + 1 / 3, j + 1 / 3)] + ([(i + 2 / 3, j + 2 / 3)] if j < n - i - 1 else [])
+            for a, b in subs:
+                w = np.array([1 - (a + b) / n, a / n, b / n])
+                x, z = np.einsum("dkm,k->dm", P, w)
+                logs.append(np.log(np.asarray(rho_of_xz(x, z), float)))
+    return np.exp(np.mean(logs, axis=0))
+
+
+def forward_true_rhoa(survey: Survey, rho_of_xz: RhoFunc, *, refine: float | None = None) -> np.ndarray:
+    """Noise-free apparent resistivity of ``rho_of_xz`` from the 2.5D solver
+    (:func:`ert2d.fem.model_response`) on :func:`build_grid_mesh`.
+
+    With ``ERT_FORWARD=matlab`` (or with topography) the unstructured mesh of
+    :func:`build_fine_mesh` with centroid sampling is used, as in the submitted
+    article; block edges are then rough, which alone changes the data by 2-3%."""
+    if default_forward() == "matlab" or np.any(np.asarray(survey.electrode_z) != 0):
+        mesh, dom = build_fine_mesh(survey, refine=refine or 2.5)
+        P, T, elec_nodes = mesh.points, mesh.tris, _match_electrodes(mesh.points, dom.electrodes)
+        cent = P[:, T].mean(axis=1)                    # (2, M)
+        rho = rho_of_xz(cent[0], cent[1])
+    else:
+        P, T, elec_nodes = build_grid_mesh(survey, refine=refine or 10.0)
+        rho = element_rho(P, T, rho_of_xz)
+    return model_response(P, T, elec_nodes, rho, survey)
 
 
 def add_noise(rhoa: np.ndarray, noise: float, rng: np.random.Generator) -> np.ndarray:
@@ -168,13 +209,13 @@ def synthesize(
     *,
     noise: float = 0.0,
     seed: int | None = None,
-    refine: float = 2.5,
+    refine: float | None = None,
 ) -> tuple[Survey, RhoFunc, np.ndarray]:
     """Build a synthetic :class:`Survey` with the SAME geometry/quad as
     ``geometry`` but ``rhoa`` replaced by the forward-modeled (+ noisy) true
     model.  Returns ``(survey, rho_fn, rhoa_true_noise_free)``."""
     rho_fn = get_true_model(model) if isinstance(model, str) else model
-    rhoa_true, _ = forward_true_rhoa(geometry, rho_fn, refine=refine)
+    rhoa_true = forward_true_rhoa(geometry, rho_fn, refine=refine)
     rng = np.random.default_rng(seed)
     rhoa_noisy = add_noise(rhoa_true, noise, rng)
 
@@ -242,8 +283,8 @@ def main() -> None:
     ap.add_argument("--noise", type=float, default=0.0,
                     help="log-normal noise std, fractional (0.03 ~ 3%% noise)")
     ap.add_argument("--seed", type=int, default=None)
-    ap.add_argument("--refine", type=float, default=2.5,
-                    help="fine forward mesh surface_h = spacing/refine")
+    ap.add_argument("--refine", type=float, default=None,
+                    help="forward mesh size = spacing/refine (default 10)")
     ap.add_argument("--out", type=Path, default=None,
                     help="output .dat path (default synth_<model>.dat)")
     args = ap.parse_args()

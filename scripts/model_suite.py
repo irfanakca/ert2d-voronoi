@@ -173,7 +173,7 @@ def build_true_mesh(survey, spec, wing=5.0, depth_factor=4.0, grad=1.12):
         for poly in getattr(g, "geoms", [g]):
             lines.append(LineString(poly.exterior.coords))
             lines += [LineString(r.coords) for r in poly.interiors]
-    noded = unary_union(lines)
+    noded = shapely.union_all(lines, grid_size=spec.get("grid"))    # snap rounding: intersections computed twice must not leave slivers
     verts, key, segs = [], {}, []
 
     def vid(p):
@@ -231,14 +231,13 @@ def boundary_distance(spec, X, Z, x0, x1, zbot):
 
 
 def synth_data(survey, spec, seeds):
-    from ert2d.fem.forward import FemSpace
+    from ert2d.fem import model_response
     from synthetic_truth import add_noise
     P, T, rho, elec = build_true_mesh(survey, spec)
     d = np.linalg.norm(P.T[:, None, :] - elec[None], axis=2)
     en = d.argmin(axis=0)
     assert np.all(d[en, np.arange(len(elec))] < 1e-6), "electrodes must be mesh nodes"
-    space = FemSpace.build(P, T, en, 1.0 / survey.z_max)
-    rhoa = space.forward(1.0 / rho, survey.quad).rhoa
+    rhoa = model_response(P, T, en, rho, survey)
     out = []
     for s in seeds:
         sv = dataclasses.replace(survey, rhoa=add_noise(rhoa, spec["noise"], np.random.default_rng(s)))

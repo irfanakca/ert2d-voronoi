@@ -26,8 +26,7 @@ from fair import footprint_polygon
 from ert2d.io.dat_reader import read_dat
 from ert2d.viz.sections import format_log_colorbar, model_section_from_arrays
 
-# folder with the result folders written by the experiment scripts (default: <repository>/results)
-ROOT = Path(os.environ.get("ERT_RESULTS_ROOT", Path(__file__).resolve().parents[1] / "results"))
+ROOT = Path(__file__).resolve().parents[1]
 R24 = ROOT / "results_v24"
 OUT = R24 / "figs"
 OUT.mkdir(parents=True, exist_ok=True)
