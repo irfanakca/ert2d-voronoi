@@ -42,20 +42,39 @@ Forward modelling and inversion of a synthetic model with all three parameteriza
 python examples/01_forward_and_inversion.py
 ```
 
-## Reproducing the tests of the article
+## Forward solution
 
-The scripts are in `scripts/` (set `ERT_REG=energy` and `ERT_CORE_RULE=intersect`, as the scripts do by default):
+The potentials are computed with nine wavenumbers on a mesh that is refined around the electrodes and extended beyond the
+model (`ert2d/fem/space25d.py`); `tests/test_space25d.py` checks them against analytical solutions (vertical contact, layer
+over a half-space). Version 0.1 used a single wavenumber; `ERT_FORWARD=matlab` restores that behaviour.
 
-| Script | Content |
+## Reproducing the results of the article
+
+`OUT` is any folder for the results. The full set takes several hours on a workstation; finished jobs are kept, so a run can be continued.
+
+| Command | Content |
 | --- | --- |
-| `model_suite.py` | models with discontinuities, inclined interfaces, irregular bodies, small objects; equal-count and natural-setting comparisons; mesh-refinement runs (`--converge`) |
-| `adaptive_refine.py` | local refinement of the cells driven by the recovered gradients |
-| `prior_boundary.py` | known boundaries: reduced smoothing weights across them, cells aligned with them |
-| `embedded_model_test.py` | layer with embedded bodies |
-| `operator_isotropy2.py` | directional behavior (anisotropy index) of the smoothness operators |
-| `make_fig_v16.py` | figures of the tests |
+| `python scripts/paper_tables.py run --out OUT/tables`, then `tables` instead of `run` | synthetic models, known boundary, checkerboard (Tables 1-3, S1-S3); with `--data-weights none --out OUT/tables_unweighted`: Table S4 |
+| `python scripts/paper_figures.py run --base OUT`, then `plot` | mesh and local refinement; synthetic figures |
+| `python scripts/paper_field.py run --base OUT`, then `tables`, `plot` | Patara and Kelenderis, cross-validation (Figures 11-13, S4, Tables 4-5) |
+| `python scripts/review_tests.py run --out OUT/review --base OUT`, then `report` | random models, diagonal links, noise levels and arrays, generator positions, centre nodes (Tables S8-S10) |
+| `python scripts/operator_tests.py --base OUT --out OUT/review` | convergence of the smoothness operator, point spread (Tables S6, S7) |
+| `python scripts/review_figures.py --base OUT --out OUT/figs` | Figures S5-S9 |
+| `python scripts/forward_accuracy.py OUT`, `python scripts/run_times.py OUT` | forward accuracy (Table S5), inversion times |
 
-Example: `python scripts/model_suite.py --models step basin blob arch --mode equal free --seeds 42 1 2 3 4 --out results/suite`.
+Settings of all inversions: at most 40 iterations, target RMS equal to the noise level (2% for the field data), weights of
+Equation 5, geometric smoothing weights, starting model equal to the geometric mean of the data. The other scripts are used by these or are earlier versions of the tests.
+
+## Data and results
+
+| Folder | Content |
+| --- | --- |
+| `data/kelenderis` | 20 parallel lines k1-k20 (Wenner-Schlumberger, 25 electrodes at 1.25 m, line spacing 1.25 m), RES2DINV format |
+| `data/patara` | 23 parallel lines A6_01-A6_23 (Wenner-Schlumberger, 23 electrodes at 1 m, line spacing 1 m), RES2DINV format |
+| `data/synthetic` | one table per model: electrode positions (m), noise-free and noisy apparent resistivities (ohm m); the column name gives the seed of the noise; `random_models.json` holds the geometry of the 60 random models; `cb3`, `cb2` are the checkerboards with 3 m and 2 m high tiles, `s` marks the shifted ones |
+| `article_results` | the numbers behind the tables and figures; `field_models.json` holds calculated data and resistivities of all field inversions (cell outlines are given with line 1, they are the same for all lines of a survey) |
+
+The field data contain no repeated or reciprocal readings, so no measured uncertainties are available.
 
 ## Layout
 
@@ -67,6 +86,8 @@ ert2d/inversion   data weights, smoothness operators, Occam update, iteration dr
 ert2d/viz         sections and diagnostic figures
 ert2d/gui         optional PySide6 interface (pip install -e ".[gui]")
 scripts/          experiments of the article
+data/             field and synthetic data of the article
+article_results/  numerical results of the article
 sample_data/      small synthetic data sets
 tests/            unit tests
 ```

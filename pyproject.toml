@@ -4,7 +4,7 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "ert2d"
-version = "0.1.0"
+version = "0.2.0"
 description = "2D DC resistivity forward modelling and Occam-type inversion with Voronoi, triangular and rectangular parameterizations"
 readme = "README.md"
 requires-python = ">=3.10"
