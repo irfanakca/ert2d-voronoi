@@ -45,7 +45,24 @@ def parameter_update(
     prho: np.ndarray,
     lam: float,
     weights: np.ndarray | None = None,
+    prior_rho: np.ndarray | None = None,     # lateral-coupling target (Ω·m, same cells)
+    prior_weight: float = 0.0,               # its damping strength ("mu")
+    rho_min: float = 0.0,                    # hard floor on the updated resistivity (Ω·m)
+    rho_max: float = float("inf"),           # hard ceiling; defaults are a no-op clip
 ) -> Update:
+    """``prior_rho``/``prior_weight`` add a soft ``mu*(1/ρ - 1/ρ_ref)²`` damping
+    term (same conductivity-space convention as this function's own ``C@(1/prho)``
+    roughness term) pulling the updated model toward ``prior_rho`` - e.g. a
+    neighbouring profile's already-inverted model, resampled onto this one's
+    cells (see :mod:`ert2d.inversion.lateral`). ``prior_weight=0`` (default)
+    reproduces the exact original behaviour.
+
+    ``rho_min``/``rho_max`` hard-clip the returned resistivity - a safety net
+    against runaway cells (most visible with adaptive mesh refinement: a
+    newly-bisected cell has less data coverage than its parent, so it is more
+    weakly constrained and can blow up to an unphysical value; refinement then
+    often re-targets that same now-even-more-extreme cell, compounding it).
+    Defaults are a no-op (``[0, inf]``)."""
     lam = clamp_lambda(float(lam))
     prho = np.asarray(prho, float).ravel()
     w2 = np.ones(J.shape[0]) if weights is None else np.asarray(weights, float).ravel() ** 2
@@ -54,9 +71,14 @@ def parameter_update(
     JtW = J.T * w2                                   # (n_par, n_data)
     b = JtW @ dd - 2.0 * lam * (Cdense @ (1.0 / prho))
     A = JtW @ J + 2.0 * lam * Cdense
+    if prior_weight > 0 and prior_rho is not None:
+        sigma = 1.0 / prho
+        sigma_ref = 1.0 / np.asarray(prior_rho, float).ravel()
+        A = A + 2.0 * prior_weight * np.eye(A.shape[0])
+        b = b + 2.0 * prior_weight * (sigma_ref - sigma)
     dp = np.linalg.solve(A, b)
 
-    prho_new = 1.0 / ((1.0 / prho) * np.exp(dp))
+    prho_new = np.clip(1.0 / ((1.0 / prho) * np.exp(dp)), rho_min, rho_max)
     return Update(dp=dp, prho=prho_new, A=A, b=b)
 
 
@@ -78,14 +100,17 @@ class LambdaScan:
     q: np.ndarray                 # Vᵀ (Reps @ m)    (roughness-gradient term)
     prho: np.ndarray              # current cell resistivity
     w_pos: np.ndarray = None      # positive eigenvalues (for auto lambda range)
+    rho_min: float = 0.0          # hard floor on every trial model (Ω·m)
+    rho_max: float = float("inf")  # hard ceiling; defaults are a no-op clip
 
     def dp(self, lam: float) -> np.ndarray:
         """Model step for regularisation weight ``lam``."""
         return self.V @ ((self.p - 2.0 * lam * self.q) / (self.w + 2.0 * lam))
 
     def model(self, lam: float) -> np.ndarray:
-        """Trial cell resistivity for ``lam``:  ρ_new = ρ · exp(-dp)."""
-        return self.prho * np.exp(-self.dp(lam))
+        """Trial cell resistivity for ``lam``:  ρ_new = ρ · exp(-dp), clipped
+        to ``[rho_min, rho_max]`` (see :func:`build_lambda_scan`)."""
+        return np.clip(self.prho * np.exp(-self.dp(lam)), self.rho_min, self.rho_max)
 
     def auto_lambda_ref(self) -> float:
         pos = self.w_pos
@@ -93,16 +118,39 @@ class LambdaScan:
 
 
 def build_lambda_scan(J, C, dd, prho, weights=None, *, eps_rel: float = 1e-6,
-                      roughness: str = "CtC") -> LambdaScan:
+                      roughness: str = "CtC",
+                      prior_rho: np.ndarray | None = None,
+                      prior_weight: float = 0.0,
+                      rho_min: float = 0.0,
+                      rho_max: float = float("inf")) -> LambdaScan:
     """``roughness="CtC"`` penalises ``‖C m‖²`` (use for a non-SPD ``C`` such as
     the Voronoi / triangle Laplacian); ``roughness="C"`` penalises ``mᵀ C m``
     directly (use when ``C`` is already SPD, e.g. the ``delsq`` grid Laplacian -
-    matches ``elris.m``)."""
+    matches ``elris.m``).
+
+    ``prior_rho``/``prior_weight`` add a FIXED (not lambda-scanned) damping
+    term ``mu * (m - m_ref)ᵀ(m - m_ref)`` pulling the model toward a reference
+    log-conductivity ``m_ref = log(1/prior_rho)`` - e.g. a neighbouring
+    profile's already-inverted model, resampled onto this one's cells (see
+    :mod:`ert2d.inversion.lateral`). Folded into ``M``/``b0`` *before* the
+    eigendecomposition, so it costs nothing extra per ``lambda`` in the scan.
+    ``prior_weight=0`` (default) reproduces the exact original behaviour.
+
+    ``rho_min``/``rho_max`` are carried onto the returned :class:`LambdaScan`
+    so every trial model it produces (the whole ``lambda`` scan, and the
+    final selection in :func:`search_lambda`) is clipped the same way - see
+    :func:`parameter_update` for why this matters."""
     prho = np.asarray(prho, float).ravel()
     w2 = np.ones(J.shape[0]) if weights is None else np.asarray(weights, float).ravel() ** 2
     JtW = J.T * w2
     M = JtW @ J
     b0 = JtW @ dd
+    m = np.log(1.0 / prho)
+
+    if prior_weight > 0 and prior_rho is not None:
+        m_ref = np.log(1.0 / np.asarray(prior_rho, float).ravel())
+        M = M + 2.0 * prior_weight * np.eye(M.shape[0])
+        b0 = b0 - 2.0 * prior_weight * (m - m_ref)
 
     R = (C if roughness == "C" else C.T @ C)
     R = R.toarray() if sp.issparse(R) else np.asarray(R, float)
@@ -110,10 +158,10 @@ def build_lambda_scan(J, C, dd, prho, weights=None, *, eps_rel: float = 1e-6,
     eps = eps_rel * (np.trace(R) / R.shape[0] + 1e-30)
     Reps = R + eps * np.eye(R.shape[0])
 
-    m = np.log(1.0 / prho)
     w, V = sla.eigh(M, Reps)                        # M V = Reps V diag(w)
     return LambdaScan(w=w, V=V, p=V.T @ b0, q=V.T @ (Reps @ m), prho=prho,
-                      w_pos=w[w > 1e-12 * (w.max() + 1e-30)])
+                      w_pos=w[w > 1e-12 * (w.max() + 1e-30)],
+                      rho_min=rho_min, rho_max=rho_max)
 
 
 def search_lambda(scan: LambdaScan, misfit_of, lam_grid,

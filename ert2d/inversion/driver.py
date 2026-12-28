@@ -28,6 +28,7 @@ import numpy as np
 
 from ert2d.fem.forward import FemSpace
 from ert2d.fem.sensitivity import jacobian
+from ert2d.fem.space25d import default_forward, forward_mesh
 from ert2d.inversion.occam import (build_lambda_scan, misfit_rms,
                                    parameter_update, search_lambda)
 import os
@@ -63,6 +64,8 @@ class InversionResult:
     # ``weights`` stays the static base weights, so ``datum_misfit_pct`` shows
     # the plain misfit of every datum, outliers included
     robust_weights: np.ndarray = field(default=None, repr=False)
+    # element -> cell map of the forward mesh (``space``); None: ``space`` is on the parameter mesh
+    fwd_owner: np.ndarray = field(default=None, repr=False)
 
     @property
     def misfit(self) -> float:
@@ -75,6 +78,14 @@ class InversionResult:
     @property
     def residual_log(self) -> np.ndarray:
         return np.log(self.rhoa_obs) - np.log(self.rhoa_calc)
+
+    def predict(self, quad: np.ndarray) -> np.ndarray:
+        """Apparent resistivities of the final model for any electrode quadruples of the line."""
+        sig = self.sigma_elem
+        if self.fwd_owner is not None:
+            bg = float(np.exp(-np.mean(np.log(self.rhoa_obs))))
+            sig = np.append(1.0 / self.rho_cell, bg)[self.fwd_owner]
+        return self.space.forward(sig, quad).rhoa
 
     def datum_misfit_pct(self) -> np.ndarray:
         return 100.0 * self.weights * np.abs(self.residual_log)
@@ -130,6 +141,21 @@ def invert(
     robust_c: float | None = None,         # tuning constant (None = method default)
     robust_start: int = 2,                 # first iteration that reweights
     robust_min_weight: float = 0.5,        # lower bound of the IRLS factor
+    lateral_prior: np.ndarray | None = None,  # (n_param,) Ω·m target per cell - e.g. a
+                                               #   neighbouring profile's model, resampled
+                                               #   onto this one's cells (see ert2d.inversion.lateral)
+    lateral_weight: float = 0.0,              # its damping strength ("mu"); 0 = off (default)
+    rho_min: float | None = None,             # hard floor on cell resistivity (Ω·m);
+                                               #   None = auto, survey.rhoa.min() / rho_bound_factor
+    rho_max: float | None = None,             # hard ceiling; None = auto, rhoa.max() * rho_bound_factor
+    rho_bound_factor: float = 8.0,             # margin for the auto rho_min/rho_max (decades either side);
+                                               #   empirically: ~30-40% cut to runaway cells, near-zero RMS cost
+    forward: str | None = None,                # "25d": 9 wavenumbers, own refined + extended forward mesh;
+                                               #   "matlab": one wavenumber on the parameter mesh (main_vor_v00);
+                                               #   None -> $ERT_FORWARD or "25d"
+    data_weights: str | np.ndarray = "median",              # base data weights: "median" (deviation from the median
+                                               #   log10 rhoa, main_vor_v00) | "none" (all 1)
+                                               #   | array, one weight per datum (e.g. 1 / relative error)
 ) -> InversionResult:
     """``robust != "none"`` turns on iteratively reweighted least squares: at
     the start of every iteration from ``robust_start`` on, each datum's weight
@@ -138,15 +164,42 @@ def invert(
     less. The weights are frozen within an iteration (line search and RMS use
     the same ones), so the RMS values reported with it are robust-weighted.
     Iteration 1 is skipped by default: from the homogeneous start every
-    residual is large and structured, which says nothing about noise."""
+    residual is large and structured, which says nothing about noise.
+
+    Every accepted model update is clipped to ``[rho_min, rho_max]`` - a
+    safety net against runaway cells. This matters most with adaptive mesh
+    refinement (:mod:`ert2d.inversion.refine`): a newly-bisected cell has
+    less data coverage than its parent, so it is more weakly constrained and
+    can swing to an unphysical resistivity; refinement's high-resistivity
+    criterion then often re-targets that same, now-even-more-extreme cell for
+    further splitting, compounding it round after round. The auto bounds
+    (``rho_bound_factor`` decades either side of the data's own apparent-
+    resistivity range) are deliberately generous - wide enough for a real
+    compact target to still stand out, tight enough to stop the runaway."""
     if regularization is None:
         regularization = os.environ.get("ERT_REG", "legacy")
-    ky = 1.0 / survey.z_max
-    space = FemSpace.build(pm.p2, pm.t2, pm.elec_nodes, ky)
+    forward = default_forward() if forward is None else forward
+    if forward == "25d":
+        fm = forward_mesh(pm)
+        space = fm.space
+    elif forward == "matlab":
+        fm = None
+        space = FemSpace.build(pm.p2, pm.t2, pm.elec_nodes, 1.0 / survey.z_max)
+    else:
+        raise ValueError(f"forward must be '25d' or 'matlab', got {forward!r}")
 
     roa =np.asarray(survey.rhoa, float)
     homro = float(np.exp(np.mean(np.log(roa))))
-    w0 = median_deviation_weights(roa)
+    r_lo = float(rho_min) if rho_min is not None else float(roa.min()) / rho_bound_factor
+    r_hi = float(rho_max) if rho_max is not None else float(roa.max()) * rho_bound_factor
+    if isinstance(data_weights, np.ndarray):
+        w0 = np.asarray(data_weights, float).ravel()
+        if w0.shape != roa.shape or not np.all(w0 > 0):
+            raise ValueError("data_weights must hold one positive weight per datum")
+    elif data_weights not in ("median", "none"):
+        raise ValueError(f"data_weights must be 'median' or 'none', got {data_weights!r}")
+    else:
+        w0 = median_deviation_weights(roa) if data_weights == "median" else np.ones_like(roa)
     w = w0                                  # current weights (rebound per iteration)
     rfac = None
     n_elem = pm.t2.shape[1]
@@ -177,8 +230,11 @@ def invert(
     def elem_sigma(rho_cell):
         return _elem_sigma(rho_cell, pm.cell_elements, n_elem, bg_sigma)
 
+    def fwd_sigma(rho_cell):
+        return elem_sigma(rho_cell) if fm is None else fm.sigma(rho_cell, bg_sigma)
+
     def rhoa_of(rho_cell):
-        return space.forward(elem_sigma(rho_cell), survey.quad).rhoa
+        return space.forward(fwd_sigma(rho_cell), survey.quad).rhoa
 
     def misfit_of(rho_cell) -> float:
         rc = rhoa_of(rho_cell)
@@ -194,20 +250,25 @@ def invert(
     last_J = None
 
     for it in range(1, max_iter + 1):
-        sigma = elem_sigma(rho)
-        fwd = space.forward(sigma, survey.quad)
-        dd = np.log(roa) - np.log(fwd.rhoa)
+        sigma = fwd_sigma(rho)
+        if fm is None:
+            rhoa_it = space.forward(sigma, survey.quad).rhoa
+            J = jacobian(space, sigma, survey.quad, rhoa_it, rho, pm.cell_elements)
+        else:
+            rhoa_it, J = space.jacobian(sigma, survey.quad, rho, fm.cell_elements)
+        dd = np.log(roa) - np.log(rhoa_it)
         if robust != "none" and it >= robust_start:
             rfac = robust_factor(dd, robust, robust_c, min_weight=robust_min_weight)
             w = w0 * rfac
         mis_before = misfit_rms(dd, w)
 
-        J = jacobian(space, sigma, survey.quad, fwd.rhoa, rho, pm.cell_elements)
         if keep_jacobian:
             last_J = J
 
         if lambda_mode == "search":
-            scan = build_lambda_scan(J, C, dd, rho, w, roughness=roughness)
+            scan = build_lambda_scan(J, C, dd, rho, w, roughness=roughness,
+                                     prior_rho=lateral_prior, prior_weight=lateral_weight,
+                                     rho_min=r_lo, rho_max=r_hi)
             ref = lam if lam is not None else scan.auto_lambda_ref()
             if it == 1 and lam0 is None:
                 grid = np.logspace(np.log10(ref) - lambda_decades,
@@ -221,7 +282,9 @@ def invert(
             rho_new, mis_after, lam = sr.prho, sr.misfit, sr.lam
             lam_curve = sr.tried
         else:
-            upd = parameter_update(J, C, dd, rho, lam, w)
+            upd = parameter_update(J, C, dd, rho, lam, w,
+                                   prior_rho=lateral_prior, prior_weight=lateral_weight,
+                                   rho_min=r_lo, rho_max=r_hi)
             rho_new = upd.prho
             mis_after = misfit_of(rho_new)
             lam_curve = []
@@ -229,7 +292,7 @@ def invert(
         improved = mis_after < mis_before - 1e-9
         if not improved:
             if callback is not None:                    # let the UI see the try
-                rc = history[-1].rhoa_calc if history else fwd.rhoa
+                rc = history[-1].rhoa_calc if history else rhoa_it
                 callback(IterInfo(it, float(lam), mis_before, mis_after,
                                   rho.copy(), rc, lam_curve))
             break
@@ -265,4 +328,5 @@ def invert(
         param_mesh=pm,
         jacobian=last_J,
         robust_weights=rfac,
+        fwd_owner=None if fm is None else fm.owner,
     )
