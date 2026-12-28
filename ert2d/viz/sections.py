@@ -85,6 +85,15 @@ def panel_figsize(x_extent, z_extent, depth_exaggeration: float = 3.0, *,
 
 
 # --------------------------------------------------------------------------- #
+def _clip_into_levels(v, lo: float, hi: float):
+    """Clip ``v`` to the colour range, *just inside* it. Values clipped exactly to
+    ``hi`` sit on the top contour level, which ``contourf(extend="neither")`` leaves
+    unfilled (white, like no-data); a hair inside they fall in the last band and
+    take the top colour, so everything above the range shows the top colour."""
+    eps = 1e-6 * (hi - lo)
+    return np.clip(v, lo + eps, hi - eps)
+
+
 def _masked_triangulation(x, z, mask_ratio: float):
     """Delaunay of the data points with long/thin boundary triangles removed."""
     import matplotlib.tri as mtri
@@ -149,7 +158,7 @@ def pseudosection(
         lev = np.linspace(np.nanmin(v), np.nanmax(v), levels)
     else:
         lev = np.linspace(clim[0], clim[1], levels)
-        v = np.clip(v, clim[0], clim[1])
+        v = _clip_into_levels(v, clim[0], clim[1])
 
     tri = _masked_triangulation(x, z, mask_ratio)
     if fill:
