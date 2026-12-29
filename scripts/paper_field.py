@@ -25,18 +25,18 @@ import numpy as np                                              # noqa: E402
 DATA = Path(__file__).resolve().parents[1] / "data"
 SURVEYS = {"kelenderis": dict(lines=range(1, 21), dy=1.25, file=lambda i: DATA / "kelenderis" / f"k{i}.dat", title="Kelenderis"),
            "patara": dict(lines=range(1, 24), dy=1.0, file=lambda i: DATA / "patara" / f"A6_{i:02d}.dat", title="Patara A6")}
-PROFILE = dict(file=DATA / "bolu" / "ERT2_PAPER.dat", drop=(63, 269, 287, 502, 529), h0=0.15 ** 0.5, g=0.1, rect=1,
+PROFILE = dict(file=DATA / "long_profile" / "long_profile.dat", drop=(63, 269, 287, 502, 529), h0=0.15 ** 0.5, g=0.1, rect=1,
                lam0=0.3, cool=0.4, iters=6, cv_iters=8)       # long Wenner profile (Figure 11, Table 4); lengths in electrode spacings
 KINDS = {"voronoi": "voronoi", "triangle": "triangle", "rect": "rect2"}           # scheme -> name in dense_compare.build_all
 CV_LINES, FOLDS, TARGET = (10, 9, 11), 5, 2.0
-REPEATS = {"bolu": 4}                                                # random partitions of the cross-validation, others: 1
+REPEATS = {"long_profile": 4}                                                # random partitions of the cross-validation, others: 1
 DEPTHS = (0.5, 1.5)
 NX = 121
 
 
 def survey(name, line):
     from ert2d.io.dat_reader import read_dat
-    if name == "bolu":
+    if name == "long_profile":
         from real_cv import subset
         sv = read_dat(str(PROFILE["file"]))
         return subset(sv, np.setdiff1d(np.arange(sv.n_data), PROFILE["drop"]))
@@ -46,7 +46,7 @@ def survey(name, line):
 def job_list():
     """(survey, line, scheme, fold); fold -1 = all data, fold f = part f % FOLDS of random partition f // FOLDS."""
     jobs = [("patara", i, k, f) for i in CV_LINES for k in KINDS for f in range(FOLDS)]
-    jobs += [("bolu", 1, k, f) for f in range(-1, REPEATS["bolu"] * FOLDS) for k in KINDS]
+    jobs += [("long_profile", 1, k, f) for f in range(-1, REPEATS["long_profile"] * FOLDS) for k in KINDS]
     return [(s, i, k, -1) for s, d in SURVEYS.items() for i in d["lines"] for k in KINDS] + jobs
 
 
@@ -80,7 +80,7 @@ def prepare(args):
         from dense_compare import build_all
         f.parent.mkdir(parents=True, exist_ok=True)
         sv = survey(name, 1)
-        if name == "bolu":
+        if name == "long_profile":
             pms = build_profile(sv)
         else:
             a = build_all(sv)[0]
@@ -108,7 +108,7 @@ def run_job(args):
         tr, te = subset(sv, np.setdiff1d(np.arange(sv.n_data), test)), subset(sv, test)
     C = fv_energy_laplacian(pm.cell_polys, pm.seeds if kind == "voronoi" else None)
     t0 = time.perf_counter()
-    if name == "bolu":                                               # fixed sequence of regularization parameters, the same for all schemes
+    if name == "long_profile":                                               # fixed sequence of regularization parameters, the same for all schemes
         res = invert(tr, pm, C=C, roughness_form="C", max_iter=PROFILE["iters" if fold < 0 else "cv_iters"], tol=0.0, lambda_mode="cool", lam0=PROFILE["lam0"],
                      cool=PROFILE["cool"], rho_bound_factor=np.inf)
     else:
@@ -122,7 +122,7 @@ def run_job(args):
         sig = lambda q: np.append(1.0 / q, np.exp(-np.mean(np.log(tr.rhoa))))[res.fwd_owner]
         P = [res.space.forward(sig(h.rho), te.quad).rhoa for h in res.history]        # prediction after every iteration
         out["cv_iter"] = [rms0(te.rhoa, q) for q in P]
-        p = P[PROFILE["iters"] - 1] if name == "bolu" else P[-1]
+        p = P[PROFILE["iters"] - 1] if name == "long_profile" else P[-1]
         row["cv"] = rms0(te.rhoa, p)
         out.update(test=test, residual=np.log(te.rhoa) - np.log(p))
     else:
@@ -198,11 +198,11 @@ def maps(base, name, d):
 def tables(base):
     out = ["### Table 4. Five-fold cross-validation (long profile: four random partitions; six iterations for the long profile, target 2% for Patara)", "",
            "| line | scheme | unknowns | forward nodes | time s | iterations | RMS % | RMS without weights % | cross-validation RMS % |", "|---|---|---|---|---|---|---|---|---|"]
-    for s, i in [("bolu", 1)] + [("patara", i) for i in CV_LINES]:
+    for s, i in [("long_profile", 1)] + [("patara", i) for i in CV_LINES]:
         for k in KINDS:
             r = load(base, s, i, k, -1)["row"]
             cv = [load(base, s, i, k, f)["row"]["cv"] for f in range(REPEATS.get(s, 1) * FOLDS)]
-            out.append(f"| {'long profile' if s == 'bolu' else f'A6_{i}'} | {pf.LAB[k]} | {r['n']} | {r['fwd_node']} | {r['t']:.1f} | {r['iters']} | {r['rms']:.2f} | {r['rms0']:.2f} | {np.mean(cv):.1f} ± {np.std(cv, ddof=1):.1f} |")
+            out.append(f"| {'long profile' if s == 'long_profile' else f'A6_{i}'} | {pf.LAB[k]} | {r['n']} | {r['fwd_node']} | {r['t']:.1f} | {r['iters']} | {r['rms']:.2f} | {r['rms0']:.2f} | {np.mean(cv):.1f} ± {np.std(cv, ddof=1):.1f} |")
     out += ["", "### Table 5. Surveys, mean over the lines", "", "| survey | scheme | unknowns | mean RMS % | range | lines at target | mean RMS without weights % | mean time s |", "|---|---|---|---|---|---|---|---|"]
     for s, q in SURVEYS.items():
         for k in KINDS:
@@ -290,8 +290,8 @@ def cross_plot(ax, recs, title):
 def fig_profile(base):
     """Long profile as in the web application: measured, calculated, models below each other with one scale; fit of all schemes at the bottom."""
     plt = pf.setup()
-    sv = survey("bolu", 1)
-    recs = {k: load(base, "bolu", 1, k, -1) for k in KINDS}
+    sv = survey("long_profile", 1)
+    recs = {k: load(base, "long_profile", 1, k, -1) for k in KINDS}
     v = recs["voronoi"]
     lo, hi = limits(np.concatenate([v["rhoa_obs"], *[r["rho_cell"] for r in recs.values()]]), (2, 98))
     low, row, gap = 0.42, 1.15, 0.72
