@@ -1,6 +1,6 @@
 """Supplementary figures of the reviewers' tests: S5 operator, S6 point spread, S7 random models, S8-S9 measured pseudosections.
 
-    python scripts/review_figures.py --base RESULTS_V25 --out REVIEW_DIR [--which operator psf rand pseudo line]
+    python scripts/review_figures.py --base RESULTS_V25 --out REVIEW_DIR [--which operator psf rand pseudo]
 """
 from __future__ import annotations
 
@@ -106,7 +106,7 @@ def fig_pseudo(base, out):
         pf.save(fig, base, fname); plt.close(fig)
 
 
-FIGS = {"operator": fig_operator, "psf": fig_psf, "rand": fig_rand, "pseudo": fig_pseudo, "line": lambda base, out: fd.fig_patara(base, 10)}
+FIGS = {"operator": fig_operator, "psf": fig_psf, "rand": fig_rand, "pseudo": fig_pseudo}
 
 if __name__ == "__main__":
     ap = argparse.ArgumentParser()
