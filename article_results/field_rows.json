@@ -1,6 +1,6 @@
 [
 {
-"survey": "bolu",
+"survey": "long_profile",
 "line": 1,
 "kind": "rect",
 "fold": -1,
@@ -12,7 +12,7 @@
 "t": 27.91160179999133
 },
 {
-"survey": "bolu",
+"survey": "long_profile",
 "line": 1,
 "kind": "rect",
 "fold": 0,
@@ -25,7 +25,7 @@
 "cv": 5.16441766220686
 },
 {
-"survey": "bolu",
+"survey": "long_profile",
 "line": 1,
 "kind": "rect",
 "fold": 1,
@@ -38,7 +38,7 @@
 "cv": 4.81562213647306
 },
 {
-"survey": "bolu",
+"survey": "long_profile",
 "line": 1,
 "kind": "rect",
 "fold": 10,
@@ -51,7 +51,7 @@
 "cv": 4.413426893824438
 },
 {
-"survey": "bolu",
+"survey": "long_profile",
 "line": 1,
 "kind": "rect",
 "fold": 11,
@@ -64,7 +64,7 @@
 "cv": 4.504301630600659
 },
 {
-"survey": "bolu",
+"survey": "long_profile",
 "line": 1,
 "kind": "rect",
 "fold": 12,
@@ -77,7 +77,7 @@
 "cv": 4.334714897948764
 },
 {
-"survey": "bolu",
+"survey": "long_profile",
 "line": 1,
 "kind": "rect",
 "fold": 13,
@@ -90,7 +90,7 @@
 "cv": 6.487847364959178
 },
 {
-"survey": "bolu",
+"survey": "long_profile",
 "line": 1,
 "kind": "rect",
 "fold": 14,
@@ -103,7 +103,7 @@
 "cv": 5.395615793649162
 },
 {
-"survey": "bolu",
+"survey": "long_profile",
 "line": 1,
 "kind": "rect",
 "fold": 15,
@@ -116,7 +116,7 @@
 "cv": 6.0182354102061275
 },
 {
-"survey": "bolu",
+"survey": "long_profile",
 "line": 1,
 "kind": "rect",
 "fold": 16,
@@ -129,7 +129,7 @@
 "cv": 5.147451210761662
 },
 {
-"survey": "bolu",
+"survey": "long_profile",
 "line": 1,
 "kind": "rect",
 "fold": 17,
@@ -142,7 +142,7 @@
 "cv": 4.423786774129803
 },
 {
-"survey": "bolu",
+"survey": "long_profile",
 "line": 1,
 "kind": "rect",
 "fold": 18,
@@ -155,7 +155,7 @@
 "cv": 5.0004706706713815
 },
 {
-"survey": "bolu",
+"survey": "long_profile",
 "line": 1,
 "kind": "rect",
 "fold": 19,
@@ -168,7 +168,7 @@
 "cv": 8.693665312376343
 },
 {
-"survey": "bolu",
+"survey": "long_profile",
 "line": 1,
 "kind": "rect",
 "fold": 2,
@@ -181,7 +181,7 @@
 "cv": 6.45094639772158
 },
 {
-"survey": "bolu",
+"survey": "long_profile",
 "line": 1,
 "kind": "rect",
 "fold": 3,
@@ -194,7 +194,7 @@
 "cv": 5.51703567494102
 },
 {
-"survey": "bolu",
+"survey": "long_profile",
 "line": 1,
 "kind": "rect",
 "fold": 4,
@@ -207,7 +207,7 @@
 "cv": 4.547462012972077
 },
 {
-"survey": "bolu",
+"survey": "long_profile",
 "line": 1,
 "kind": "rect",
 "fold": 5,
@@ -220,7 +220,7 @@
 "cv": 4.757854470806163
 },
 {
-"survey": "bolu",
+"survey": "long_profile",
 "line": 1,
 "kind": "rect",
 "fold": 6,
@@ -233,7 +233,7 @@
 "cv": 5.060953742933141
 },
 {
-"survey": "bolu",
+"survey": "long_profile",
 "line": 1,
 "kind": "rect",
 "fold": 7,
@@ -246,7 +246,7 @@
 "cv": 5.623730777575156
 },
 {
-"survey": "bolu",
+"survey": "long_profile",
 "line": 1,
 "kind": "rect",
 "fold": 8,
@@ -259,7 +259,7 @@
 "cv": 5.277836228614937
 },
 {
-"survey": "bolu",
+"survey": "long_profile",
 "line": 1,
 "kind": "rect",
 "fold": 9,
@@ -272,7 +272,7 @@
 "cv": 4.745886957024862
 },
 {
-"survey": "bolu",
+"survey": "long_profile",
 "line": 1,
 "kind": "triangle",
 "fold": -1,
@@ -284,7 +284,7 @@
 "t": 9.149261600003229
 },
 {
-"survey": "bolu",
+"survey": "long_profile",
 "line": 1,
 "kind": "triangle",
 "fold": 0,
@@ -297,7 +297,7 @@
 "cv": 4.844819833544689
 },
 {
-"survey": "bolu",
+"survey": "long_profile",
 "line": 1,
 "kind": "triangle",
 "fold": 1,
@@ -310,7 +310,7 @@
 "cv": 4.599018407996377
 },
 {
-"survey": "bolu",
+"survey": "long_profile",
 "line": 1,
 "kind": "triangle",
 "fold": 10,
@@ -323,7 +323,7 @@
 "cv": 4.331007587009951
 },
 {
-"survey": "bolu",
+"survey": "long_profile",
 "line": 1,
 "kind": "triangle",
 "fold": 11,
@@ -336,7 +336,7 @@
 "cv": 4.315947914933583
 },
 {
-"survey": "bolu",
+"survey": "long_profile",
 "line": 1,
 "kind": "triangle",
 "fold": 12,
@@ -349,7 +349,7 @@
 "cv": 4.1641118944614615
 },
 {
-"survey": "bolu",
+"survey": "long_profile",
 "line": 1,
 "kind": "triangle",
 "fold": 13,
@@ -362,7 +362,7 @@
 "cv": 5.805067289431055
 },
 {
-"survey": "bolu",
+"survey": "long_profile",
 "line": 1,
 "kind": "triangle",
 "fold": 14,
@@ -375,7 +375,7 @@
 "cv": 5.426514182392437
 },
 {
-"survey": "bolu",
+"survey": "long_profile",
 "line": 1,
 "kind": "triangle",
 "fold": 15,
@@ -388,7 +388,7 @@
 "cv": 5.234333544166354
 },
 {
-"survey": "bolu",
+"survey": "long_profile",
 "line": 1,
 "kind": "triangle",
 "fold": 16,
@@ -401,7 +401,7 @@
 "cv": 4.637756635867553
 },
 {
-"survey": "bolu",
+"survey": "long_profile",
 "line": 1,
 "kind": "triangle",
 "fold": 17,
@@ -414,7 +414,7 @@
 "cv": 4.449758495098259
 },
 {
-"survey": "bolu",
+"survey": "long_profile",
 "line": 1,
 "kind": "triangle",
 "fold": 18,
@@ -427,7 +427,7 @@
 "cv": 4.91668546163744
 },
 {
-"survey": "bolu",
+"survey": "long_profile",
 "line": 1,
 "kind": "triangle",
 "fold": 19,
@@ -440,7 +440,7 @@
 "cv": 7.7365448819482925
 },
 {
-"survey": "bolu",
+"survey": "long_profile",
 "line": 1,
 "kind": "triangle",
 "fold": 2,
@@ -453,7 +453,7 @@
 "cv": 5.835681931927022
 },
 {
-"survey": "bolu",
+"survey": "long_profile",
 "line": 1,
 "kind": "triangle",
 "fold": 3,
@@ -466,7 +466,7 @@
 "cv": 5.040681280286115
 },
 {
-"survey": "bolu",
+"survey": "long_profile",
 "line": 1,
 "kind": "triangle",
 "fold": 4,
@@ -479,7 +479,7 @@
 "cv": 4.398906780013908
 },
 {
-"survey": "bolu",
+"survey": "long_profile",
 "line": 1,
 "kind": "triangle",
 "fold": 5,
@@ -492,7 +492,7 @@
 "cv": 4.871345398594413
 },
 {
-"survey": "bolu",
+"survey": "long_profile",
 "line": 1,
 "kind": "triangle",
 "fold": 6,
@@ -505,7 +505,7 @@
 "cv": 4.62380032824021
 },
 {
-"survey": "bolu",
+"survey": "long_profile",
 "line": 1,
 "kind": "triangle",
 "fold": 7,
@@ -518,7 +518,7 @@
 "cv": 5.257777030117994
 },
 {
-"survey": "bolu",
+"survey": "long_profile",
 "line": 1,
 "kind": "triangle",
 "fold": 8,
@@ -531,7 +531,7 @@
 "cv": 4.882125245130451
 },
 {
-"survey": "bolu",
+"survey": "long_profile",
 "line": 1,
 "kind": "triangle",
 "fold": 9,
@@ -544,7 +544,7 @@
 "cv": 4.318756523360514
 },
 {
-"survey": "bolu",
+"survey": "long_profile",
 "line": 1,
 "kind": "voronoi",
 "fold": -1,
@@ -556,7 +556,7 @@
 "t": 12.888215600003605
 },
 {
-"survey": "bolu",
+"survey": "long_profile",
 "line": 1,
 "kind": "voronoi",
 "fold": 0,
@@ -569,7 +569,7 @@
 "cv": 4.592882043706157
 },
 {
-"survey": "bolu",
+"survey": "long_profile",
 "line": 1,
 "kind": "voronoi",
 "fold": 1,
@@ -582,7 +582,7 @@
 "cv": 4.434495692907153
 },
 {
-"survey": "bolu",
+"survey": "long_profile",
 "line": 1,
 "kind": "voronoi",
 "fold": 10,
@@ -595,7 +595,7 @@
 "cv": 4.274324391598793
 },
 {
-"survey": "bolu",
+"survey": "long_profile",
 "line": 1,
 "kind": "voronoi",
 "fold": 11,
@@ -608,7 +608,7 @@
 "cv": 4.157718405030573
 },
 {
-"survey": "bolu",
+"survey": "long_profile",
 "line": 1,
 "kind": "voronoi",
 "fold": 12,
@@ -621,7 +621,7 @@
 "cv": 4.102012441474982
 },
 {
-"survey": "bolu",
+"survey": "long_profile",
 "line": 1,
 "kind": "voronoi",
 "fold": 13,
@@ -634,7 +634,7 @@
 "cv": 5.585224594951458
 },
 {
-"survey": "bolu",
+"survey": "long_profile",
 "line": 1,
 "kind": "voronoi",
 "fold": 14,
@@ -647,7 +647,7 @@
 "cv": 5.320359227428988
 },
 {
-"survey": "bolu",
+"survey": "long_profile",
 "line": 1,
 "kind": "voronoi",
 "fold": 15,
@@ -660,7 +660,7 @@
 "cv": 4.746293932800687
 },
 {
-"survey": "bolu",
+"survey": "long_profile",
 "line": 1,
 "kind": "voronoi",
 "fold": 16,
@@ -673,7 +673,7 @@
 "cv": 4.507932247718543
 },
 {
-"survey": "bolu",
+"survey": "long_profile",
 "line": 1,
 "kind": "voronoi",
 "fold": 17,
@@ -686,7 +686,7 @@
 "cv": 4.308739528843306
 },
 {
-"survey": "bolu",
+"survey": "long_profile",
 "line": 1,
 "kind": "voronoi",
 "fold": 18,
@@ -699,7 +699,7 @@
 "cv": 5.076654958825839
 },
 {
-"survey": "bolu",
+"survey": "long_profile",
 "line": 1,
 "kind": "voronoi",
 "fold": 19,
@@ -712,7 +712,7 @@
 "cv": 6.3238430144321285
 },
 {
-"survey": "bolu",
+"survey": "long_profile",
 "line": 1,
 "kind": "voronoi",
 "fold": 2,
@@ -725,7 +725,7 @@
 "cv": 5.397458413811559
 },
 {
-"survey": "bolu",
+"survey": "long_profile",
 "line": 1,
 "kind": "voronoi",
 "fold": 3,
@@ -738,7 +738,7 @@
 "cv": 4.715597844384764
 },
 {
-"survey": "bolu",
+"survey": "long_profile",
 "line": 1,
 "kind": "voronoi",
 "fold": 4,
@@ -751,7 +751,7 @@
 "cv": 4.426744598923796
 },
 {
-"survey": "bolu",
+"survey": "long_profile",
 "line": 1,
 "kind": "voronoi",
 "fold": 5,
@@ -764,7 +764,7 @@
 "cv": 4.653921947105275
 },
 {
-"survey": "bolu",
+"survey": "long_profile",
 "line": 1,
 "kind": "voronoi",
 "fold": 6,
@@ -777,7 +777,7 @@
 "cv": 4.297663918803774
 },
 {
-"survey": "bolu",
+"survey": "long_profile",
 "line": 1,
 "kind": "voronoi",
 "fold": 7,
@@ -790,7 +790,7 @@
 "cv": 4.757118016382734
 },
 {
-"survey": "bolu",
+"survey": "long_profile",
 "line": 1,
 "kind": "voronoi",
 "fold": 8,
@@ -803,7 +803,7 @@
 "cv": 4.878260559396548
 },
 {
-"survey": "bolu",
+"survey": "long_profile",
 "line": 1,
 "kind": "voronoi",
 "fold": 9,
