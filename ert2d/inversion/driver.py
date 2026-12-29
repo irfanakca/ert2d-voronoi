@@ -12,6 +12,8 @@ Per iteration:
      wide on the first iteration and then tracks the previous best ``lambda``,
      so damping is chosen adaptively and the curve flattens onto the data
      noise floor instead of sliding indefinitely.
+   * ``lambda_mode="cool"``: the same functional and update, with ``lam0`` in the
+     first iteration and ``lam = max(lam * cool, lambda_floor)`` afterwards.
    * ``lambda_mode="matlab"``: the ``pupd.m`` update with a fixed ``lam0`` and
      blind ``lam *= cool`` each iteration.
 
@@ -124,7 +126,7 @@ def invert(
     tol: float = 0.03,
     lambda_mode: str = "search",
     lam0: float | None = None,
-    cool: float = 0.8,                     # matlab mode only
+    cool: float = 0.8,                     # matlab and cool modes
     target_rms: float | None = None,       # search mode: stop / Occam target (%)
     slack: float = 0.15,                   # search mode: pick smoothest model
                                            #   within (1+slack) of the best RMS
@@ -265,10 +267,15 @@ def invert(
         if keep_jacobian:
             last_J = J
 
-        if lambda_mode == "search":
+        if lambda_mode in ("search", "cool"):
             scan = build_lambda_scan(J, C, dd, rho, w, roughness=roughness,
                                      prior_rho=lateral_prior, prior_weight=lateral_weight,
                                      rho_min=r_lo, rho_max=r_hi)
+        if lambda_mode == "cool":
+            lam = scan.auto_lambda_ref() if lam is None else lam
+            rho_new = scan.model(lam)
+            mis_after, lam_curve = misfit_of(rho_new), []
+        elif lambda_mode == "search":
             ref = lam if lam is not None else scan.auto_lambda_ref()
             if it == 1 and lam0 is None:
                 grid = np.logspace(np.log10(ref) - lambda_decades,
@@ -312,6 +319,8 @@ def invert(
             break
         if lambda_mode == "matlab" and it > 1:
             lam *= cool
+        elif lambda_mode == "cool":
+            lam = max(lam * cool, lambda_floor)
 
     if robust != "none" and rfac is not None:
         # factor from the FINAL residuals (rfac above lags one update behind)
