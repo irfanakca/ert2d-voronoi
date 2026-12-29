@@ -1,7 +1,10 @@
-### Table 4. Patara, five-fold cross-validation (target 2%)
+### Table 4. Five-fold cross-validation (long profile: four random partitions; six iterations for the long profile, target 2% for Patara)
 
 | line | scheme | unknowns | forward nodes | time s | iterations | RMS % | RMS without weights % | cross-validation RMS % |
 |---|---|---|---|---|---|---|---|---|
+| long profile | Voronoi | 977 | 13286 | 12.9 | 6 | 3.04 | 3.28 | 4.7 ± 0.6 |
+| long profile | Triangular | 978 | 8786 | 9.1 | 6 | 3.02 | 3.26 | 5.0 ± 0.8 |
+| long profile | Rectangular | 1008 | 23660 | 27.9 | 6 | 3.12 | 3.38 | 5.3 ± 1.0 |
 | A6_10 | Voronoi | 478 | 4814 | 8.9 | 4 | 1.89 | 2.51 | 8.5 ± 2.1 |
 | A6_10 | Triangular | 474 | 2986 | 5.5 | 4 | 1.86 | 2.47 | 8.4 ± 2.5 |
 | A6_10 | Rectangular | 440 | 7409 | 14.6 | 4 | 1.87 | 2.42 | 8.5 ± 2.8 |
