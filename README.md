@@ -56,13 +56,17 @@ over a half-space). Version 0.1 used a single wavenumber; `ERT_FORWARD=matlab` r
 | --- | --- |
 | `python scripts/paper_tables.py run --out OUT/tables`, then `tables` instead of `run` | synthetic models, known boundary, checkerboard (Tables 1-3, S1-S3); with `--data-weights none --out OUT/tables_unweighted`: Table S4 |
 | `python scripts/paper_figures.py run --base OUT`, then `plot` | mesh and local refinement; synthetic figures |
-| `python scripts/paper_field.py run --base OUT`, then `tables`, `plot` | Patara and Kelenderis, cross-validation (Figures 11-13, S4, Tables 4-5) |
+| `python scripts/paper_field.py run --base OUT`, then `tables`, `plot` | long profile, Patara and Kelenderis, cross-validation (Figures 11-13, S4, Tables 4-5) |
 | `python scripts/review_tests.py run --out OUT/review --base OUT`, then `report` | random models, diagonal links, noise levels and arrays, generator positions, centre nodes (Tables S8-S10) |
 | `python scripts/operator_tests.py --base OUT --out OUT/review` | convergence of the smoothness operator, point spread (Tables S6, S7) |
 | `python scripts/review_figures.py --base OUT --out OUT/figs` | Figures S5-S9 |
-| `python scripts/forward_accuracy.py OUT`, `python scripts/run_times.py OUT` | forward accuracy (Table S5), inversion times |
+| `python scripts/forward_accuracy.py OUT`, `python scripts/run_times.py OUT`, `python scripts/run_times_profile.py OUT` | forward accuracy (Table S5), inversion times |
 
-Settings of all inversions: at most 40 iterations, target RMS equal to the noise level (2% for the field data), weights of
+Version 0.2.1 adds the long profile (Figure 11, Table 4): scattered generators (`ert2d/mesh/scatter.py`) and a fixed sequence of
+regularization parameters (`lambda_mode="cool"`: starting value 0.3 and factor 0.4 per iteration, six iterations; the code minimizes with `2 lambda`,
+so that the starting value is 0.6 in the notation of the article). Five readings are excluded (`PROFILE["drop"]` in `scripts/paper_field.py`).
+
+Settings of all other inversions: at most 40 iterations, target RMS equal to the noise level (2% for the field data), weights of
 Equation 5, geometric smoothing weights, starting model equal to the geometric mean of the data. The other scripts are used by these or are earlier versions of the tests.
 
 ## Data and results
@@ -71,10 +75,11 @@ Equation 5, geometric smoothing weights, starting model equal to the geometric m
 | --- | --- |
 | `data/kelenderis` | 20 parallel lines k1-k20 (Wenner-Schlumberger, 25 electrodes at 1.25 m, line spacing 1.25 m), RES2DINV format |
 | `data/patara` | 23 parallel lines A6_01-A6_23 (Wenner-Schlumberger, 23 electrodes at 1 m, line spacing 1 m), RES2DINV format |
+| `data/bolu` | profile ERT2_PAPER (Wenner, 64 electrodes at 10 m, 616 readings), RES2DINV format |
 | `data/synthetic` | one table per model: electrode positions (m), noise-free and noisy apparent resistivities (ohm m); the column name gives the seed of the noise; `random_models.json` holds the geometry of the 60 random models; `cb3`, `cb2` are the checkerboards with 3 m and 2 m high tiles, `s` marks the shifted ones |
-| `article_results` | the numbers behind the tables and figures; `field_models.json` holds calculated data and resistivities of all field inversions (cell outlines are given with line 1, they are the same for all lines of a survey) |
+| `article_results` | the numbers behind the tables and figures; `field_models.json` holds calculated data and resistivities of all field inversions (cell outlines are given with line 1, they are the same for all lines of a survey); `figures` holds Figures 6-13 and S1-S9 |
 
-The field data contain no repeated or reciprocal readings, so no measured uncertainties are available.
+The field data contain no repeated or reciprocal readings, so no measured uncertainties are available. The ground-penetrating radar data of Figure S10 are not included.
 
 ## Layout
 
