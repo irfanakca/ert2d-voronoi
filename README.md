@@ -13,6 +13,16 @@ all inverted with the same forward solver, Jacobian, inversion driver and smooth
 The code accompanies the article *A Voronoi parameterization derived from the finite-element mesh for 2D DC resistivity
 inversion* (Akca and Öztürk Akca).
 
+## Ready-to-run program for Windows
+
+`ert2d` is the Python code of the article. To invert your own data in a graphical interface, download **ELRIS2D_Web**:
+
+**[Download ELRIS2D_Web.exe](https://github.com/irfanakca/ELRIS2D_Web/releases/latest/download/ELRIS2D_Web.exe)** (one file, about 55 MB; no installation and no Python needed)
+
+It offers rectangular, triangular and Voronoi cells and an English and a Turkish interface; see its
+[repository](https://github.com/irfanakca/ELRIS2D_Web) for other systems. Its forward solution uses a structured finite-element
+mesh, so its results are not identical to those of `ert2d`.
+
 ## Install
 
 Python ≥ 3.10.
@@ -75,7 +85,7 @@ Equation 5, geometric smoothing weights, starting model equal to the geometric m
 | --- | --- |
 | `data/kelenderis` | 20 parallel lines k1-k20 (Wenner-Schlumberger, 25 electrodes at 1.25 m, line spacing 1.25 m), RES2DINV format |
 | `data/patara` | 23 parallel lines A6_01-A6_23 (Wenner-Schlumberger, 23 electrodes at 1 m, line spacing 1 m), RES2DINV format |
-| `data/bolu` | profile ERT2_PAPER (Wenner, 64 electrodes at 10 m, 616 readings), RES2DINV format |
+| `data/long_profile` | long profile, central-western Anatolia, exploration for mineral water (Wenner, 64 electrodes at 10 m, 616 readings), RES2DINV format |
 | `data/synthetic` | one table per model: electrode positions (m), noise-free and noisy apparent resistivities (ohm m); the column name gives the seed of the noise; `random_models.json` holds the geometry of the 60 random models; `cb3`, `cb2` are the checkerboards with 3 m and 2 m high tiles, `s` marks the shifted ones |
 | `article_results` | the numbers behind the tables and figures; `field_models.json` holds calculated data and resistivities of all field inversions (cell outlines are given with line 1, they are the same for all lines of a survey); `figures` holds Figures 6-13 and S1-S9 |
 

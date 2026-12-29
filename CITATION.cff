@@ -6,6 +6,6 @@ authors:
     given-names: Irfan
   - family-names: Ozturk Akca
     given-names: Cemile
-version: 0.2.1
+version: 0.2.2
 license: MIT
 repository-code: "https://github.com/irfanakca/ert2d-voronoi"
