@@ -1,4 +1,4 @@
-### Table 4. Five-fold cross-validation (long profile: four random partitions; six iterations for the long profile, target 2% for Patara)
+### Table 3 (long profile), with a five-fold cross-validation that is not part of the article (long profile: four random partitions; six iterations for the long profile, target 2% for Patara)
 
 | line | scheme | unknowns | forward nodes | time s | iterations | RMS % | RMS without weights % | cross-validation RMS % |
 |---|---|---|---|---|---|---|---|---|
@@ -15,16 +15,16 @@
 | A6_11 | Triangular | 474 | 2986 | 5.6 | 4 | 1.81 | 2.47 | 8.1 ± 1.9 |
 | A6_11 | Rectangular | 440 | 7409 | 15.8 | 4 | 1.83 | 2.49 | 8.4 ± 2.1 |
 
-### Table 5. Surveys, mean over the lines
+### Table 4. Surveys, mean over the lines
 
 | survey | scheme | unknowns | mean RMS % | range | lines at target | mean RMS without weights % | mean time s |
 |---|---|---|---|---|---|---|---|
-| Kelenderis, 20 lines | Voronoi | 559 | 4.93 | 1.85–16.73 | 3 | 5.79 | 37.1 |
-| Kelenderis, 20 lines | Triangular | 529 | 4.93 | 1.83–16.78 | 3 | 5.79 | 23.5 |
-| Kelenderis, 20 lines | Rectangular | 528 | 4.88 | 1.83–16.13 | 3 | 5.72 | 85.3 |
-| Patara A6, 23 lines | Voronoi | 478 | 1.92 | 1.76–2.30 | 22 | 2.40 | 14.2 |
-| Patara A6, 23 lines | Triangular | 474 | 1.93 | 1.76–2.52 | 22 | 2.39 | 7.4 |
-| Patara A6, 23 lines | Rectangular | 440 | 1.92 | 1.75–2.38 | 22 | 2.38 | 19.3 |
+| Kelenderis, 20 lines | Voronoi | 559 | 5.08 | 1.85–16.73 | 3 | 5.96 | 20.6 |
+| Kelenderis, 20 lines | Triangular | 529 | 5.10 | 1.83–16.78 | 3 | 5.97 | 11.3 |
+| Kelenderis, 20 lines | Rectangular | 528 | 5.09 | 1.83–16.72 | 3 | 5.97 | 28.2 |
+| Patara A6, 23 lines | Voronoi | 478 | 1.93 | 1.76–2.60 | 22 | 2.41 | 10.8 |
+| Patara A6, 23 lines | Triangular | 474 | 1.93 | 1.76–2.52 | 22 | 2.39 | 6.5 |
+| Patara A6, 23 lines | Rectangular | 440 | 1.92 | 1.75–2.38 | 22 | 2.38 | 17.0 |
 
 ### RMS (%) of every line (iterations)
 
@@ -33,24 +33,24 @@
 | kelenderis | 1 | 2.66 (7) | 2.79 (3) | 2.66 (5) |
 | kelenderis | 2 | 1.85 (2) | 1.86 (2) | 1.99 (2) |
 | kelenderis | 3 | 1.98 (2) | 1.89 (2) | 1.83 (2) |
-| kelenderis | 4 | 2.50 (6) | 2.52 (5) | 2.45 (25) |
+| kelenderis | 4 | 2.50 (6) | 2.52 (5) | 2.45 (10) |
 | kelenderis | 5 | 1.99 (2) | 1.83 (2) | 2.00 (2) |
-| kelenderis | 6 | 2.29 (5) | 2.29 (6) | 2.23 (27) |
-| kelenderis | 7 | 4.01 (10) | 3.96 (10) | 3.90 (16) |
-| kelenderis | 8 | 3.47 (19) | 3.48 (22) | 3.57 (20) |
-| kelenderis | 9 | 2.97 (22) | 2.96 (28) | 2.94 (20) |
-| kelenderis | 10 | 3.32 (11) | 3.29 (14) | 3.27 (13) |
-| kelenderis | 11 | 9.62 (11) | 9.52 (11) | 9.55 (11) |
-| kelenderis | 12 | 3.58 (15) | 3.55 (31) | 3.55 (34) |
-| kelenderis | 13 | 3.42 (22) | 3.38 (18) | 3.02 (40) |
-| kelenderis | 14 | 4.02 (12) | 3.98 (12) | 3.98 (20) |
-| kelenderis | 15 | 10.09 (10) | 10.04 (10) | 10.12 (11) |
-| kelenderis | 16 | 16.73 (14) | 16.78 (12) | 16.13 (39) |
-| kelenderis | 17 | 7.16 (21) | 7.09 (25) | 7.03 (33) |
-| kelenderis | 18 | 6.45 (12) | 6.45 (13) | 6.42 (13) |
-| kelenderis | 19 | 8.02 (15) | 8.52 (11) | 8.51 (12) |
+| kelenderis | 6 | 2.29 (5) | 2.29 (6) | 2.23 (10) |
+| kelenderis | 7 | 4.01 (10) | 3.96 (10) | 3.93 (10) |
+| kelenderis | 8 | 3.47 (10) | 3.48 (10) | 3.57 (10) |
+| kelenderis | 9 | 3.34 (10) | 3.33 (10) | 3.13 (10) |
+| kelenderis | 10 | 3.38 (10) | 3.50 (10) | 3.49 (10) |
+| kelenderis | 11 | 9.62 (10) | 9.52 (10) | 9.55 (10) |
+| kelenderis | 12 | 4.04 (10) | 3.99 (10) | 3.98 (10) |
+| kelenderis | 13 | 3.42 (10) | 3.38 (10) | 3.43 (10) |
+| kelenderis | 14 | 4.19 (10) | 4.17 (10) | 4.19 (10) |
+| kelenderis | 15 | 10.09 (10) | 10.04 (10) | 10.12 (10) |
+| kelenderis | 16 | 16.73 (10) | 16.78 (10) | 16.72 (10) |
+| kelenderis | 17 | 8.92 (10) | 9.13 (10) | 9.08 (10) |
+| kelenderis | 18 | 6.45 (10) | 6.45 (10) | 6.42 (10) |
+| kelenderis | 19 | 8.02 (10) | 8.52 (10) | 8.51 (10) |
 | kelenderis | 20 | 2.56 (5) | 2.50 (4) | 2.50 (6) |
-| patara | 1 | 2.30 (37) | 2.52 (19) | 2.38 (18) |
+| patara | 1 | 2.60 (10) | 2.52 (10) | 2.38 (10) |
 | patara | 2 | 1.98 (5) | 1.76 (4) | 2.00 (4) |
 | patara | 3 | 1.85 (4) | 1.98 (4) | 2.00 (4) |
 | patara | 4 | 1.80 (4) | 1.85 (4) | 1.89 (4) |
@@ -78,7 +78,7 @@
 
 | survey | depth m | Voronoi–triangular | Voronoi–rectangular | triangular–rectangular |
 |---|---|---|---|---|
-| kelenderis | 0.5 | 0.997 | 0.993 | 0.994 |
-| kelenderis | 1.5 | 0.997 | 0.996 | 0.993 |
+| kelenderis | 0.5 | 0.997 | 0.994 | 0.996 |
+| kelenderis | 1.5 | 0.997 | 0.997 | 0.995 |
 | patara | 0.5 | 0.999 | 0.998 | 0.998 |
 | patara | 1.5 | 0.999 | 0.995 | 0.996 |

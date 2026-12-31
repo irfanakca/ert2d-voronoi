@@ -1,5 +1,5 @@
 
-### Table 1 / S1
+### Table S1 (two models in Figure 7i, j)
 
 | model | scheme | n (equal) | error (equal) | boundary (equal) | RMS % (equal) | time s (equal) | n (natural) | error (natural) | boundary (natural) | RMS % (natural) | time s (natural) |
 |---|---|---|---|---|---|---|---|---|---|---|---|
@@ -28,7 +28,7 @@
 |  | Rect. (1/spacing), unit weights | 280 | 0.299 ± 0.001 | 0.495 | 2.98 | 30 | 520 | 0.305 ± 0.001 | 0.508 | 2.97 | 46 |
 |  | Rect. (2/spacing), unit weights | 400 | 0.282 ± 0.002 | 0.459 | 2.96 | 25 | 1040 | 0.301 ± 0.001 | 0.505 | 2.97 | 14 |
 
-### Table 2
+### Table 1
 
 | version | scheme | unknowns | error, layer | error, total | body min / max | max rho | RMS % | time s | forward nodes | peak memory MB |
 |---|---|---|---|---|---|---|---|---|---|---|
@@ -41,7 +41,7 @@
 | free | Rect. (1/spacing) | 500 | 0.259 ± 0.002 | 0.722 ± 0.003 | 10 / 423 | 7951 | 2.98 | 64 | 18748 | 203 |
 | free | Rect. (1/spacing), unit weights | 500 | 0.283 ± 0.002 | 0.720 ± 0.003 | 9 / 478 | 9950 | 2.93 | 69 | 18748 | 203 |
 
-### Table 3 / S2
+### Table 2 / S2
 
 | model | variant | Voronoi | Triangular | Rect. (1/spacing) | Rect. (2/spacing) |
 |---|---|---|---|---|---|
