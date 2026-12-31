@@ -1,7 +1,7 @@
 """Field examples of the article (Figures 11-13, Tables 4-5) with the 2.5D solver, in the style of paper_figures.py.
 
 Meshes as before (dense_compare.build_all: Voronoi surface cells = spacing/4, triangular and rectangular meshes tuned to the
-same number of unknowns).  Inversion settings of paper_tables.py: median data weights, geometric smoothing weights, at most 40
+same number of unknowns).  Inversion settings of paper_tables.py: median data weights, geometric smoothing weights, at most 10
 iterations, no bounds; target RMS 2%.  Every iteration is stored, so the stopping rule can be examined without a new run.
 
     python scripts/paper_field.py run    --base DIR [--workers 8] [--only TEXT]
@@ -26,7 +26,7 @@ DATA = Path(__file__).resolve().parents[1] / "data"
 SURVEYS = {"kelenderis": dict(lines=range(1, 21), dy=1.25, file=lambda i: DATA / "kelenderis" / f"k{i}.dat", title="Kelenderis"),
            "patara": dict(lines=range(1, 24), dy=1.0, file=lambda i: DATA / "patara" / f"A6_{i:02d}.dat", title="Patara A6")}
 PROFILE = dict(file=DATA / "long_profile" / "long_profile.dat", drop=(63, 269, 287, 502, 529), h0=0.15 ** 0.5, g=0.1, rect=1,
-               lam0=0.3, cool=0.4, iters=6, cv_iters=8)       # long Wenner profile (Figure 11, Table 4); lengths in electrode spacings
+               lam0=0.3, cool=0.4, iters=6, cv_iters=8)       # long Wenner profile (Figure 11, Table 3); lengths in electrode spacings
 KINDS = {"voronoi": "voronoi", "triangle": "triangle", "rect": "rect2"}           # scheme -> name in dense_compare.build_all
 CV_LINES, FOLDS, TARGET = (10, 9, 11), 5, 2.0
 REPEATS = {"long_profile": 4}                                                # random partitions of the cross-validation, others: 1
@@ -196,14 +196,14 @@ def maps(base, name, d):
 
 
 def tables(base):
-    out = ["### Table 4. Five-fold cross-validation (long profile: four random partitions; six iterations for the long profile, target 2% for Patara)", "",
+    out = ["### Table 3 (long profile), with a five-fold cross-validation that is not part of the article (long profile: four random partitions; six iterations for the long profile, target 2% for Patara)", "",
            "| line | scheme | unknowns | forward nodes | time s | iterations | RMS % | RMS without weights % | cross-validation RMS % |", "|---|---|---|---|---|---|---|---|---|"]
     for s, i in [("long_profile", 1)] + [("patara", i) for i in CV_LINES]:
         for k in KINDS:
             r = load(base, s, i, k, -1)["row"]
             cv = [load(base, s, i, k, f)["row"]["cv"] for f in range(REPEATS.get(s, 1) * FOLDS)]
             out.append(f"| {'long profile' if s == 'long_profile' else f'A6_{i}'} | {pf.LAB[k]} | {r['n']} | {r['fwd_node']} | {r['t']:.1f} | {r['iters']} | {r['rms']:.2f} | {r['rms0']:.2f} | {np.mean(cv):.1f} ± {np.std(cv, ddof=1):.1f} |")
-    out += ["", "### Table 5. Surveys, mean over the lines", "", "| survey | scheme | unknowns | mean RMS % | range | lines at target | mean RMS without weights % | mean time s |", "|---|---|---|---|---|---|---|---|"]
+    out += ["", "### Table 4. Surveys, mean over the lines", "", "| survey | scheme | unknowns | mean RMS % | range | lines at target | mean RMS without weights % | mean time s |", "|---|---|---|---|---|---|---|---|"]
     for s, q in SURVEYS.items():
         for k in KINDS:
             r = [load(base, s, i, k, -1)["row"] for i in q["lines"]]

@@ -2,7 +2,7 @@
 
 Figures 7, 8, 10, S2 and S3 use the models stored by paper_tables.py (first noise realization).  Figures 6 and S1 (mesh
 refinement) and 9 (local refinement) need their own inversions, made by ``run`` with the settings of paper_tables.py
-(median data weights, geometric smoothing weights, at most 40 iterations, no bounds); an interrupted run continues.
+(median data weights, geometric smoothing weights, at most 10 iterations, no bounds); an interrupted run continues.
 
     python scripts/paper_figures.py run  --base DIR [--workers 8]      DIR holds tables/ (from paper_tables.py)
     python scripts/paper_figures.py plot --base DIR [--which models emb prior checker converge adaptive]
@@ -280,13 +280,36 @@ def save(fig, base, fname):
 LIMS = {"step": (30, 400), "basin": (100, 500), "blob": (15, 800), "arch": (15, 5000), "emb": (10, 10000)}
 
 
+def error_bars(ax, base, model, title, first):
+    """Recovery error (bars) and boundary error (dots) of all schemes at equal numbers of unknowns and at the natural settings."""
+    import json
+    R, T = json.load(open(base / "tables" / "rows.json")), json.load(open(base / "tables" / "times_alone.json"))
+    schemes = (("v", "v", "Voronoi", "voronoi"), ("t_eq", "t", "Triangular", "triangle"), ("r1_eq", "r1", "Rect.,\n1/spacing", "rect"), ("r2_eq", "r2", "Rect.,\n2/spacing", "rect"))
+    for i, (e, n, lab, kind) in enumerate(schemes):
+        for j, mesh in enumerate((e, n)):
+            v = [r for r in R if (r["model"], r["mesh"], r["variant"], r["weights"]) == (model, mesh, "base", "geo")]
+            assert len(v) == 5
+            q, s, b, u = (f([r[k] for r in v]) for f, k in ((np.mean, "err"), (lambda z: np.std(z, ddof=1), "err"), (np.mean, "err_edge"), (np.mean, "n")))
+            x, sec = i + (j - 0.5) * 0.42, T[f"{model} {mesh}"][0]
+            ax.bar(x, q, 0.38, color=COL[kind], alpha=(0.95, 0.5)[j], lw=0)
+            ax.errorbar(x, q, yerr=s, color=FG, lw=0.8)
+            ax.plot(x, b, marker="D", ms=3.2, mfc="white", mec=FG, mew=0.7, ls="")
+            ax.text(x, 0.012, f"{u:.0f}, {sec:.0f} s", rotation=90, ha="center", va="bottom", fontsize=6.5, color=("white", FG)[j])
+    ax.set_xticks(range(4), [q[2] for q in schemes], fontsize=7.5); ax.set_xlim(-0.55, 3.55); ax.set_ylim(0, None)
+    ax.spines[["top", "right"]].set_visible(False); ax.grid(axis="y", color="#e3e7ed", lw=0.7); ax.set_axisbelow(True)
+    ax.set_title(title, loc="left", fontsize=9, fontweight=600, color=FG, pad=5)
+    if first:
+        ax.set_ylabel("Recovery error")
+
+
 def fig_models(base):
     plt = setup()
     for models, fname in ((("step", "blob"), "Figure_7"), (("basin", "arch"), "Figure_S2")):
         letters = iter("abcdefgh")
         svs = [pt.geometry(m) for m in models]
         flat = max(svs, key=lambda q: float(q.z_max) / np.ptp(q.electrode_x))
-        S = Sheet(plt, flat, 2, 4, bars=2, hgap=0.34, right=0.56)
+        low, row, gap = 0.36, 1.35, 0.68                              # bar charts of Figure 7 below the sections
+        S = Sheet(plt, flat, 2, 4, bars=2, hgap=0.34, right=0.56, **(dict(bottom=low + row + gap) if fname == "Figure_7" else {}))
         for c, (m, sv) in enumerate(zip(models, svs)):
             spec, (lo, hi) = ms.SPECS[m](), LIMS[m]
             ax = S.panel(0, c)
@@ -297,8 +320,11 @@ def fig_models(base):
                 ax = S.panel(r, c)
                 section(ax, rec, sv, lo, hi)
                 outlines(ax, spec, sv)
-                frame(ax, sv, f"({next(letters)}) {LAB[kind]}, {rec['row']['n']} unknowns", ylabel=c == 0, xlabel=r == 3, xticks=r == 3)
+                frame(ax, sv, f"({next(letters)}) {LAB[kind]}, {rec['row']['n']} unknowns, RMS {rec['row']['rms']:.1f}%", ylabel=c == 0, xlabel=r == 3, xticks=r == 3)
             S.bar(0, 3, c, lo, hi)
+            if fname == "Figure_7":
+                x, _ = S.pos(3, c)
+                error_bars(S.box(x, low, S.w + (0.45 if c else 0.45), row), base, m, f"({'ij'[c]}) Recovery error", c == 0)
         save(S.fig, base, fname)
         plt.close(S.fig)
 

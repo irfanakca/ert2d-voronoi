@@ -3,7 +3,7 @@
 Every inversion is one job with its own result file, so an interrupted run continues where it stopped and an
 inversion that appears in several tables (e.g. the uniform Voronoi mesh of Tables 1 and 3) is run once.
 
-Settings common to all: 2.5D solver, at most 40 iterations, stop at the noise level, no bounds on the resistivity,
+Settings common to all: 2.5D solver, at most 10 iterations, stop at the noise level, no bounds on the resistivity,
 geometric smoothing weights w_ij = L_ij / d_ij for every scheme.  Rectangular grids are also run with unit weights
 (five-point Laplacian), reported separately.
 
@@ -36,7 +36,7 @@ import model_suite as ms
 
 SEEDS = (42, 1, 2, 3, 4)
 SUITE = ("step", "basin", "blob", "arch", "emb")
-MAX_ITER = 40
+MAX_ITER = 10
 CB = {"cb3": (3.0, 0.0), "cb3s": (3.0, 0.37), "cb2": (2.0, 0.0), "cb2s": (2.0, 0.37)}   # tile height, lateral shift
 CB_NOISE = 0.02
 CB_GEOM = ms.SAMPLE / "synthetic_dd.dat"
@@ -307,7 +307,7 @@ def tables(out):
             a, b = sel(m, eq, weights=w), sel(m, nat, weights=w)
             body.append([TITLE[m] if name == "Voronoi" else "", name] + [x for s in (a, b) for x in (
                 mean(s, "n", "{:.0f}"), pm(s, "err"), mean(s, "err_edge"), mean(s, "rms", "{:.2f}"), mean(s, "t", "{:.0f}"))])
-    table("Table 1 / S1", ["model", "scheme"] + [f"{q} ({c})" for c in ("equal", "natural") for q in ("n", "error", "boundary", "RMS %", "time s")], body)
+    table("Table S1 (two models in Figure 7i, j)", ["model", "scheme"] + [f"{q} ({c})" for c in ("equal", "natural") for q in ("n", "error", "boundary", "RMS %", "time s")], body)
 
     body = []
     for ver, items in (("equal", [("Voronoi", "v", "geo"), ("Triangular", "t_eq", "geo"), ("Rect. (1/spacing)", "r1_eq", "geo"), ("Rect. (1/spacing), unit weights", "r1_eq", "unit")]),
@@ -316,7 +316,7 @@ def tables(out):
             s = sel("emb", mesh, weights=w)
             body.append([ver, name, mean(s, "n", "{:.0f}"), pm(s, "err_layer"), pm(s, "err"), f"{mean(s, 'obj_rectangle', '{:.0f}')} / {mean(s, 'obj_circle', '{:.0f}')}",
                          mean(s, "rho_max", "{:.0f}"), mean(s, "rms", "{:.2f}"), mean(s, "t", "{:.0f}"), mean(s, "fwd_node", "{:.0f}"), mean(s, "mem_mb", "{:.0f}")])
-    table("Table 2", ["version", "scheme", "unknowns", "error, layer", "error, total", "body min / max", "max rho", "RMS %", "time s", "forward nodes", "peak memory MB"], body)
+    table("Table 1", ["version", "scheme", "unknowns", "error, layer", "error, total", "body min / max", "max rho", "RMS %", "time s", "forward nodes", "peak memory MB"], body)
 
     body = []
     for m in SUITE:
@@ -326,7 +326,7 @@ def tables(out):
                 s = sel(m, mesh, v)
                 c.append(f"{mean(s, 'err')} ({mean(s, 'n', '{:.0f}')})" if s else "–")
             body.append([TITLE[m] if v == "base" else "", name] + c)
-    table("Table 3 / S2", ["model", "variant", "Voronoi", "Triangular", "Rect. (1/spacing)", "Rect. (2/spacing)"], body)
+    table("Table 2 / S2", ["model", "variant", "Voronoi", "Triangular", "Rect. (1/spacing)", "Rect. (2/spacing)"], body)
 
     body = []
     for tile, m0 in (("3 m", "cb3"), ("2 m", "cb2")):

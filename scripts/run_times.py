@@ -1,4 +1,4 @@
-"""Inversion times measured one at a time with two threads (Tables 1, 2 and 4).
+"""Inversion times measured one at a time with two threads (Figure 7, Tables 1 and 3).
 
     python scripts/run_times.py RESULTS_DIR      (RESULTS_DIR as written by paper_tables.py --out RESULTS_DIR/tables and paper_field.py)
 """
